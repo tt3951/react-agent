@@ -1,0 +1,116 @@
+@use './variables' as *;
+@use 'highlight.js/styles/github.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+    'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: $color-text;
+  background: $color-bg;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: $color-primary;
+  text-decoration: none;
+  &:hover {
+    color: $color-primary-hover;
+    text-decoration: underline;
+  }
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+  &:hover {
+    background: #94a3b8;
+  }
+}
+
+/* Markdown 内容区基础样式 */
+.md-body {
+  line-height: 1.7;
+  word-break: break-word;
+
+  p {
+    margin: 0 0 0.75em;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+  ul,
+  ol {
+    padding-left: 1.4em;
+    margin: 0.5em 0;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+  }
+  pre.hljs {
+    padding: 12px 14px;
+    border-radius: $radius-md;
+    overflow-x: auto;
+    margin: 8px 0;
+    background: #f8fafc !important;
+    border: 1px solid $color-border;
+    font-size: 13px;
+    code {
+      background: transparent;
+      padding: 0;
+    }
+  }
+  blockquote {
+    border-left: 3px solid $color-border-strong;
+    padding: 2px 0 2px 12px;
+    color: $color-text-muted;
+    margin: 0.5em 0;
+  }
+  table {
+    border-collapse: collapse;
+    margin: 0.5em 0;
+    th,
+    td {
+      border: 1px solid $color-border;
+      padding: 6px 10px;
+    }
+    th {
+      background: #f8fafc;
+    }
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}

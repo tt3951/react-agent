@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: react-agent
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:react_agent}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+# ============ MyBatis-Plus ============
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# ============ LangChain4j Milvus（SB4 starter 自动装配） ============
+langchain4j:
+  milvus:
+    host: ${MILVUS_HOST:localhost}
+    port: ${MILVUS_PORT:19530}
+    collection-name: ${MILVUS_COLLECTION:react_agent_kb}
+    dimension: 1024                  # 通义 text-embedding-v3 维度
+    index-type: HNSW
+    metric-type: COSINE
+    consistency-level: EVENTUALLY
+    auto-flush-on-insert: true
+    retrieve-embeddings-on-search: false
+
+# ============ 自定义配置（Qwen / Tavily / Agent） ============
+react-agent:
+  qwen:
+    api-key: ${DASHSCOPE_API_KEY:}
+    base-url: https://dashscope.aliyuncs.com/api/v1
+    chat-model: qwen-plus
+    embedding-model: text-embedding-v3
+    temperature: 0.3
+    top-p: 0.8
+    max-tokens: 2048
+    enable-thinking: false           # 默认关闭深度思考，前端开关控制
+  tavily:
+    api-key: ${TAVILY_API_KEY:}
+    base-url: https://api.tavily.com
+    max-results: 5
+    search-depth: advanced           # ultra-fast | fast | basic | advanced（Tavily 服务端要求小写）
+    include-answer: false
+  rag:
+    max-results: 5
+    min-score: 0.6
+    chunk-size: 500
+    chunk-overlap: 50
+  memory:
+    max-messages: 20                 # 滑动窗口大小
+  agent:
+    max-tool-execution-retries: 1
+    system-message: |
+      你是一名严谨的 AI 助手，可以使用工具帮助用户解决问题。
+      - 当用户询问公司内部资料、产品文档、历史项目等知识库内容时，调用 searchKnowledgeBase。
+      - 当用户询问实时信息、新闻、最新行情、需要联网验证的事实时，调用 searchWeb。
+      - 调用工具前先思考是否真的需要；若问题可以直接回答，则不要调用工具。
+      - 回答必须基于工具返回的内容，并在回答中标注来源。
+      - 使用中文回答。
+
+logging:
+  level:
+    root: INFO
+    com.tangtang.reactagent: DEBUG
+    dev.langchain4j: INFO
